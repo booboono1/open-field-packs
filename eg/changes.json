@@ -1,0 +1,15 @@
+{
+  "changes": [
+    {
+      "version": 1,
+      "date": "2026-12-07",
+      "items": [
+        "EG: an ADSR envelope generator as one more shape of the unit's own value LFO, after its last shape (click blue on the value LFO's page). It reaches what the value LFO reaches: the unit's engines, the envelope, the effect.",
+        "Poly, mono retrig or mono legato (click red on the ADSR page): in poly each voice has its own envelope, started by its note and released when that note ends; mono retrig starts again from zero on every note; mono legato only on a note played while no other is held.",
+        "Shift and a click of blue opens the ADSR page: attack, decay, sustain and release on the four knobs, 1 ms to 10 s and 0 to 100%.",
+        "Each sound keeps its settings as eg_env; its file keeps one of the unit's own shapes, so without the pack it plays that.",
+        "No audio stage: the envelopes step inside the value LFO's own call, on the processor's cycle counter, so it takes none of the base's shared stage budget and costs nothing while no sound is on the envelope."
+      ]
+    }
+  ]
+}

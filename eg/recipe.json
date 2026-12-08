@@ -1,0 +1,49 @@
+{
+  "about": "eg (EG): an ADSR envelope generator, one more shape of the unit's own value LFO, an envelope. On the value LFO's page (T4), a click of blue steps through the shapes as on the unit, and after the last of them comes the envelope. Every note the sound's instrument is asked to play starts its attack; it decays to the sustain, holds while a note is held and releases after the last. The value LFO takes it as it takes its own shapes: times its amount, to its destination and parameter, so it reaches what the value LFO reaches. Shift and a click of blue opens the ADSR page: attack, decay, sustain and release on the four knobs (1 ms to 10 s, 0 to 100%); a click of blue or T4 goes back. Each sound keeps its settings as eg_env; its file keeps the value LFO with a shape of the unit's own, so without the pack it plays that. It changes three places of the firmware: the value LFO's oscillator and its note-on for a synth and a drum voice. It asks no sound stage: the envelopes step in the oscillator's hook, on the processor's cycle counter, only while a value LFO on the envelope plays.",
+  "name": "eg",
+  "version": 1,
+  "interface": 1,
+  "build": "build_eg",
+  "sources": [
+    "eg/eg.cpp",
+    "eg/eg.s",
+    "eg/eg_card.s",
+    "eg/eg_table.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [],
+  "card": {
+    "level": 10,
+    "frame": "adsr_frame",
+    "pick": null,
+    "pictures": false,
+    "input": "adsr_input",
+    "asks": [
+      {
+        "kind": "notes",
+        "name": "eg",
+        "note": "adsr_note"
+      },
+      {
+        "kind": "keeps",
+        "name": "eg",
+        "changed": "adsr_changed",
+        "keys": [
+          {
+            "name": "eg_env",
+            "files": [
+              "synth",
+              "drum"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

@@ -1,0 +1,70 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-eg",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The places where the pack `eg` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "It has the form of open-field's profiles/op1f-1.7.3.json, which says what each field means. open-field's tools/place_sum.py works out a place's sum from your own firmware file.",
+  "The pack's table, eg_table.s, is made from this file: python -I build.py --open-field <your checkout of open-field> --make eg.",
+  "module_base and reserved_bytes are the room for open-field's code, as its main profile names it: the pack is linked for the room behind the loader."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8d50d3fa",
+   "length": 8,
+   "sum": "0x44941d50",
+   "group": "eg",
+   "name": "The entry of the value LFO's oscillator: from the LFO's eight words and a phase it makes the next value of the shape (sine, square, two saws), times the amount. The value LFO's apply is its only caller, at two places: on a voice's own phase and on the shared one of a free-running LFO. It runs on the audio thread."
+  },
+  {
+   "address": "0x840ae390",
+   "length": 4,
+   "sum": "0x106905be",
+   "group": "eg",
+   "name": "In the method table of the value LFO's object for a synth voice: the word of its note-on, the method the synth calls for a voice it has just given a note, while the sound's LFO is on."
+  },
+  {
+   "address": "0x840ae3ac",
+   "length": 4,
+   "sum": "0x106905be",
+   "group": "eg",
+   "name": "In the method table of the value LFO's object for a drum voice: the word of its note-on, the same for the drum."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "eg/eg_table.s",
+   "part": "eg",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8d50d3fa",
+     "form": "jump",
+     "target": "op1f_adsr_osc_entry",
+     "room": "op1f_adsr_osc_room",
+     "copies": 8,
+     "does": "Asks ours first: for a sound whose value LFO is set to the envelope, ours answers the amount times the envelope and returns to the caller; for any other, the firmware's oscillator runs as it was, through a trampoline of eight bytes."
+    },
+    {
+     "address": "0x840ae390",
+     "form": "word",
+     "target": "adsr_value_note_on",
+     "does": "Ours: notes which voice began and the note it plays, for that voice's envelope, then calls the firmware's note-on (0x8d50d2ce) as it was."
+    },
+    {
+     "address": "0x840ae3ac",
+     "form": "word",
+     "target": "adsr_value_note_on",
+     "does": "The same for a drum voice."
+    }
+   ]
+  }
+ ]
+}

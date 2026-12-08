@@ -4,6 +4,7 @@ Packs for the OP-1 Field, for [open-field](https://github.com/LaP0573/open-field
 
 - **insert:** two effect slots on each tape track, with the unit's own effects.
 - **zooq:** a four-band EQ in the unit's lists of effects, with animals that move with the sound.
+- **EG:** an ADSR envelope generator as one more shape of the unit's value LFO, poly or mono.
 
 Unofficial: not affiliated with Teenage Engineering. Nothing of the firmware is in this repository.
 
@@ -11,6 +12,7 @@ Unofficial: not affiliated with Teenage Engineering. Nothing of the firmware is 
 | --- | --- | --- | --- | --- |
 | [insert](#insert) | Two effect slots on each tape track: the unit's own effects, other packs' effects, a low-pass and a level | tape mode, a tap of help | 15 | [`insert.pack`](insert.pack) |
 | [zooq](#zooq) | A four-band parametric EQ, one band on each knob | the effect lists of a synth, a drum or the master | 14 | [`zooq.pack`](zooq.pack) |
+| [EG](#eg) | An ADSR envelope generator, poly or mono, as a shape of the value LFO | a synth or drum sound's value LFO page (T4) | 1 | [`eg.pack`](eg.pack) |
 
 ## insert
 
@@ -57,9 +59,27 @@ A four-band parametric EQ. It shows as `zooq` in the unit's lists of effects, on
 
 Each band's type, gain, Q and on/off are kept with the sound, or with the master. Still being tested on the author's unit. More: [zooq's notes](zooq/README.md).
 
+## EG
+
+[![EG's ADSR page in poly, two notes held: one bar for each voice](pictures/eg.png)](pictures/eg.png)
+
+An ADSR envelope generator as one more shape of the unit's own **value** LFO. On the value LFO's page (T4), click blue to step through the shapes: after the unit's last one comes the **envelope**. The value LFO then sends the envelope, times its amount, to its destination and parameter, so it reaches everything the value LFO does: the unit's engines, its envelope, the effect.
+
+|  | Blue | Ochre | Grey | Red |
+| --- | --- | --- | --- | --- |
+| Value LFO page, on the envelope | click: the next shape; shift + click: the ADSR page | the amount | the destination | the parameter |
+| ADSR page: turn | attack, 1 ms to 10 s | decay | sustain, 0 to 100% | release |
+| ADSR page: click | back to the value LFO page (T4 too) | | | the mode: poly, mono retrig, mono legato |
+
+- **Poly:** each voice has its own envelope, started by its note and released when that note ends. **Mono retrig:** one envelope for the sound, started again from zero by every note. **Mono legato:** started only by a note played while no other is held.
+- Each sound keeps its settings with it. Its file keeps one of the unit's own shapes, so without the pack it plays that one.
+- It changes three places of the firmware in memory at each start (the value LFO's oscillator and its note-on), checked against OS 1.7.3.
+
+Tested on a unit with open-field 0.41 (base 62): poly and both monos, synth and drum sounds, settings kept with the sound. More: [EG's notes](eg/README.md).
+
 ## Pictures
 
-The pictures are each pack's own page at twice its size. Insert's come from open-field's emulator; zooq's from its page tests (`zooq/tests_page.cpp --preview`). The unit's own effect pages are not shown: they are the firmware's.
+The pictures are each pack's own page at twice its size. Insert's and EG's come from open-field's emulator; zooq's from its page tests (`zooq/tests_page.cpp --preview`). The unit's own effect pages are not shown: they are the firmware's.
 
 ## Install
 
