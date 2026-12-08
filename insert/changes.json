@@ -4,12 +4,13 @@
       "version": 16,
       "date": "2026-12-08",
       "items": [
-        "Print: shift + click grey twice on the chain page puts the track's chain into its audio on the tape; tape + undo brings the old audio back and the chain on again.",
+        "Print: shift + click grey twice on the chain page puts the track's chain into its audio; tape + undo brings the old audio and the chain back.",
         "A print takes in other packs' effects, and the tail of an effect that rings on, joined onto the clip so the tape screen shows one bar.",
         "Tracks 5 to 8 can be printed with 8 tracks 21 or later (their volume and mute are read from 8 tracks).",
         "A print is refused, with the reason on the page, when the pan is not in the middle, the track is muted or very low, or the tape moves.",
-        "After an effect that ran heavier than it declares is taken off, the list no longer shows every effect OVER BUDGET: insert's measure of its recent cost now falls back while nothing plays.",
-        "A bypassed slot, a slot at amount 0 and the slots of a chain that is off no longer count against the budget. A slot that starts to play again gets the room that is left; if there is none it shows OVER BUDGET, and the slots already playing go on."
+        "The list no longer stays OVER BUDGET after a heavy effect is taken off: insert's recent cost falls back while nothing plays.",
+        "Bypassed slots, slots at amount 0 and chains that are off no longer count against the budget.",
+        "A slot that starts to play again gets the room left, else it shows OVER BUDGET; the slots already playing go on."
       ]
     },
     {

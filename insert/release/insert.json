@@ -6,7 +6,7 @@
     "tape",
     "effects"
   ],
-  "description": "Two effect slots on each tape track: the unit's effects, other packs' effects, a low-pass and a level, and a print that puts a track's chain into its audio. Tap help in tape mode.",
+  "description": "Two effect slots on each tape track: unit and pack effects, a low-pass and a level. Prints a chain into the track. Tap help in tape mode.",
   "repository": "https://github.com/booboono1/open-field-packs",
   "commit": "a9be26bbb329facd2188300de131c74ef65fbdf9",
   "path": "insert.pack",
