@@ -18,6 +18,7 @@ The page shows the track's two slots: **A** on the left, then **B**. The sound g
 - **click blue** or **click ochre** (press and let go without turning): open that slot's effect page.
 - **shift + click blue** or **ochre**: bypass that slot, or bring it back. A bypassed slot shows BYPASS and passes the sound.
 - **click grey**: swap A and B.
+- **shift + click grey**: print the track's chain into its audio (press it twice; see "Print a track").
 - **click red**: switch the whole chain off or on.
 - **shift + click red**: both amounts and the chain's back to full.
 

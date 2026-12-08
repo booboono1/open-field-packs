@@ -1270,6 +1270,7 @@ static void paint_chain(void* canvas, int track) {
     words(canvas, COLUMN[0], 178, "A AMOUNT", BLUE, 1);
     words(canvas, COLUMN[1], 178, "B AMOUNT", OCHRE, 1);
     words(canvas, COLUMN[2], 178, "CLICK: SWAP", GREY, 1);
+    words(canvas, COLUMN[2], 188, "SHIFT + CLICK: PRINT", GREY, 1);
     words(canvas, COLUMN[3], 178, "CHAIN AMOUNT", RED, 1);
     words(canvas, 240, 198, "CLICK: ITS PAGE    SHIFT + CLICK: BYPASS    PRESS AND TURN: PICK", DARK, 1);
 }
