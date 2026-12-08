@@ -2,7 +2,7 @@
 
 Packs for the OP-1 Field, for [open-field](https://github.com/LaP0573/open-field) on OS 1.7.3.
 
-- **insert:** two effect slots on each tape track, with the unit's own effects.
+- **insert:** two effect slots on each tape track, with the unit's own effects, and a print that puts a track's chain into its audio.
 - **zooq:** a four-band EQ in the unit's lists of effects, with animals that move with the sound.
 - **EG:** an ADSR envelope generator as one more shape of the unit's value LFO, poly or mono.
 
@@ -10,7 +10,7 @@ Unofficial: not affiliated with Teenage Engineering. Nothing of the firmware is 
 
 | Pack | What it is | Where it shows | Version | File |
 | --- | --- | --- | --- | --- |
-| [insert](#insert) | Two effect slots on each tape track: the unit's own effects, other packs' effects, a low-pass and a level | tape mode, a tap of help | 15 | [`insert.pack`](insert.pack) |
+| [insert](#insert) | Two effect slots on each tape track: the unit's own effects, other packs' effects, a low-pass and a level; prints a track's chain into its audio | tape mode, a tap of help | 16 | [`insert.pack`](insert.pack) |
 | [zooq](#zooq) | A four-band parametric EQ, one band on each knob | the effect lists of a synth, a drum or the master | 14 | [`zooq.pack`](zooq.pack) |
 | [EG](#eg) | An ADSR envelope generator, poly or mono, as a shape of the value LFO | a synth or drum sound's value LFO page (T4) | 1 | [`eg.pack`](eg.pack) |
 
@@ -26,12 +26,13 @@ A chain of two effects on each of tape tracks 1 to 4, like an insert chain in a 
 | Shift + turn | A's amount, fine | B's amount, fine | | the chain's, fine |
 | Press and turn | open the list for A (turn, then click blue to pick) | open the list for B (turn, then click ochre to pick) | | |
 | Click | A's effect page | B's effect page | swap A and B | the chain off or on |
-| Shift + click | bypass A | bypass B | | amounts back to full |
+| Shift + click | bypass A | bypass B | print the track (twice to start) | amounts back to full |
 
 [![The list on slot A: the unit's effects, then other packs' (PACK)](pictures/insert-list.png)](pictures/insert-list.png)
 
 - **An effect page:** the unit's own effects show their own page, as on a sound. Their four knobs set the track's slot, not your sounds. Other packs' effects with a page of their own show it (base 58 or later); the rest show their four values. Low-pass and level get a page of their own (below). A tap of help goes back to the chain.
-- **The budget:** insert keeps all its slots under about a quarter of the processor. The chain page shows the cost. An effect that would go past it is greyed out in the list.
+- **Print:** with the tape stopped, shift + click grey asks PRINT TRACK n?, and a second shift + click grey within 4 seconds prints the track's chain into its own audio, effects of other packs and tails included; the chain goes off. Tape + undo brings the old audio and the chain back. Any other key stops a print and puts the tape back. A track panned off centre, muted or turned very low is refused, with the reason on the page. Tracks 5 to 8 need 8 tracks 21 or later.
+- **The budget:** insert keeps the slots that play under about a quarter of the processor; a bypassed slot or a chain that is off costs nothing. The chain page shows the cost. An effect that would go past it is greyed out in the list, and a slot that starts to play without room shows OVER BUDGET.
 - **Kept with the tape:** every slot, value and setting, including other packs' effects' settings beyond their four knobs.
 - **Needs:** spring and mother need fx train on the unit. Fazer is offered while your unit has it unlocked. Tracks 5 to 8 need 8 tracks 18 or later (hold tape and press T1 to T4).
 
