@@ -287,6 +287,7 @@ struct Stock {
 // within budget). The others showed no such start.
 enum { WARM_BLOCKS = 18 };
 static inline int needs_warm(int type) { return type == 1 || type == 4 || type == 5; }
+static volatile int print_busy;                          // the print (print_engine.h) holds the tape's chains: the audio thread's hook does nothing
 static volatile u32 blocks;                             // tape blocks since the start (the audio thread counts them)
 static void stock_warm(Stock* k);
 static Stock stock[PLACES];
@@ -324,10 +325,12 @@ static int offered(int type) { if (is_pack(type)) return pack_usable(rack_entry(
 //
 // Insert keeps the cycles of all its slots under BUDGET a block (25 % of a block of 581,000 cycles). A slot costs what
 // its effect was measured to take at most (the unit's own, 2026-12-04, emulator and unit), what a pack's effect
-// declares, and SLOT_COST for insert's copy and mix around it. Every slot with an effect counts, bypassed or not, so a
-// bypass taken off or a chain switched on never goes over. A pick that would go over is refused (greyed in the list);
-// a tape whose chains cost more is taken in place order (track 1 A, 1 B, 2 A...) until the budget, and the slots past
-// it pass the sound (OVER BUDGET) and stay kept as they are. On the unit, insert at about 31 % in steady play made no
+// declares, and SLOT_COST for insert's copy and mix around it. Only a slot that plays counts: its chain on, the slot not
+// bypassed, both amounts above zero (the audio thread runs nothing else). Slots that played last frame keep their room
+// first; a slot that starts to play (a bypass taken off, a chain switched on) gets what room is left, else it is OVER
+// BUDGET and passes the sound until room is made. A pick that would go over is refused (greyed in the list); a tape
+// whose chains cost more is taken in place order (track 1 A, 1 B, 2 A...) until the budget, and the slots past it pass
+// the sound (OVER BUDGET) and stay kept as they are. On the unit, insert at about 31 % in steady play made no
 // late block; at about 40 % with picks and tape loads, it did. With 8 tracks, one budget for all eight tracks. Places of
 // tracks 5 to 8 without 8 tracks cost nothing (they are kept, not played).
 enum { BUDGET = 145000, SLOT_COST = 5000 };
@@ -335,6 +338,13 @@ static const int STOCK_COST[11] = { 22000, 53000, 83000, 47000, 40000, 40000, 41
 static volatile int over[PLACES];                       // the frame function: the place is past the budget and passes the sound
 
 static volatile u32 recent_most;                        // insert's cycles a block, the most of late, decaying (for a pick's room)
+static u8 counted[PLACES];                              // the place played within the budget last frame: it keeps its room first
+
+// The place plays: its track is here, its chain on, the slot not bypassed, both amounts above zero, an effect in it.
+static int in_use(int p) {
+    const Chain* c = &chain[p >> 1];
+    return place_here(p) && want[p].type && c->on && c->amount > 0 && !want[p].bypass && want[p].amount > 0;
+}
 
 static int cost_of(int type) {
     if (!type) return 0;
@@ -351,25 +361,38 @@ static int cost_of(int type) {
 // What the places cost now, the place `except` left out, and those past the budget too.
 static int cost_now(int except) {
     int sum = 0;
-    for (int p = 0; p < PLACES; ++p) if (p != except && !over[p] && place_here(p)) sum += cost_of(want[p].type);
+    for (int p = 0; p < PLACES; ++p) if (p != except && !over[p] && in_use(p)) sum += cost_of(want[p].type);
     return sum;
 }
 // A pick fits when the other places' cost, as declared or as insert has run of late (whichever is more), and the new
 // effect's stay within the budget: a running chain that costs more than it declares leaves less room.
 static int fits(int p, int type) {
+    const Chain* c = &chain[p >> 1];
+    if (!c->on || c->amount <= 0 || want[p].bypass || want[p].amount <= 0) return 1;   // it does not play yet: it counts when it does
     int others = cost_now(p);
-    int seen = (int)recent_most - (want[p].type && !over[p] && place_here(p) ? cost_of(want[p].type) : 0);
+    int seen = (int)recent_most - (!over[p] && in_use(p) ? cost_of(want[p].type) : 0);
     if (seen > others) others = seen;
     return others + cost_of(type) <= BUDGET;
 }
 
 // Once a frame: which places are past the budget, in place order.
 static void budget_frame() {
-    int sum = 0;
+    int sum = 0, verdict[PLACES];
+    for (int pass = 0; pass < 2; ++pass)                // first the places that played last frame, then those that start
+        for (int p = 0; p < PLACES; ++p) {
+            int use = in_use(p);
+            if (pass == 0) verdict[p] = 0;
+            if (!use || (pass == 0) != (counted[p] != 0)) continue;
+            int cost = cost_of(want[p].type);
+            if (sum + cost > BUDGET) verdict[p] = 1;
+            else sum += cost;
+        }
+    sum = 0;
     for (int p = 0; p < PLACES; ++p) {
-        int cost = place_here(p) ? cost_of(want[p].type) : 0;
-        int was = over[p], now = cost && sum + cost > BUDGET;
-        if (!now) sum += cost;
+        int cost = in_use(p) ? cost_of(want[p].type) : 0;
+        int was = over[p], now = verdict[p];
+        counted[p] = (u8)(cost && !now);
+        if (cost && !now) sum += cost;
         if (now != was) {
             over[p] = now;
             op1f_log(3, LOG_FILE, 26, "insert budget: track %d slot %c %s (%d cycles; %d of %d before it)", (p >> 1) + 1, 'A' + (p & 1),
@@ -637,6 +660,7 @@ static int watch(u32 now) {
 
 extern "C" void op1f_insert_block() {
     ++blocks;
+    if (print_busy) { u32 r = recent_most; recent_most = r - (r >> 10); return; }   // the print holds the chains: nothing runs here
     u32 start = cycles();
     int fresh = watch(start);
     int target[PLACES], chain_target[TRACKS], work = 0;
@@ -657,6 +681,8 @@ extern "C" void op1f_insert_block() {
     }
     if (!work) {                                        // all silent: nothing is written; the chains' amounts settle
         for (int t = 0; t < TRACKS; ++t) chain_now[t] = chain_target[t];
+        u32 r = recent_most;                            // and insert's most of late decays as it does after a block of work
+        recent_most = r - (r >> 10);
         return;
     }
     const i32* out = STOCK_TRACK_OUTPUT(0);
@@ -1445,7 +1471,10 @@ static void list_pick(int base, int k, int track, u32 ms) {
 }
 
 // One knob event of insert's page, in order.
+static int pr_input(const KnobEvent* e, int track, u32 ms);
+static int print_paint(void* canvas, int track);
 static void knob_event(const KnobEvent* e, int track, u32 ms) {
+    if (pr_input(e, track, ms)) return;
     if (track < 0 || track >= tracks_here()) return;
     valve_open(ms);                                     // a knob opens the valve again
     int base = track * SLOTS;
@@ -1697,6 +1726,8 @@ static void hosted_page(int p, u32 ms) {
     hosted_up = up;
 }
 
+#include "print_engine.h"
+
 extern "C" void insert_frame(const Op1fFrame* now) {
     if (now->bytes < 40u) return;
     if (!started) { started = 1; all_off(); }
@@ -1733,6 +1764,7 @@ extern "C" void insert_frame(const Op1fFrame* now) {
     valve_frame();
     pack_places_frame();
     stock_frame();
+    print_frame(now);
     make_list();
     {   // the packs' effects: each place's instance ready, its values in its own numbers
         static int said_list, last_answer[PLACES];
@@ -1856,6 +1888,7 @@ extern "C" void insert_frame(const Op1fFrame* now) {
         if (view == VIEW_OWN) paint_own(now->canvas, track);
         else if (list_knob >= 0) paint_list(now->canvas, track);
         else paint_chain(now->canvas, track);
+        print_paint(now->canvas, track);
     } else if (!now->page && now->canvas && now->mode == (u32)MODE_TAPE && now->screen == (u32)SCREEN_TAPE) mark(now->canvas, track);
     say(now->ms);
 }

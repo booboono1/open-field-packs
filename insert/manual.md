@@ -34,15 +34,37 @@ Click the slot's knob (blue or ochre) to open its effect page. Tap **help** to g
 - **The unit's own effects:** their own page, as on a sound. The four knobs set the effect for this track's slot, not for your sounds.
 - **Low-pass:** blue is the cutoff, ochre the resonance.
 - **Level:** blue is the level.
-- **Other packs' effects:** with base 58 or later, an effect that has a page of its own opens it here (flamingo's pond, for instance), its knobs working as on T3, shift layer too. Other packs' effects, and all of them on an older base, show insert's page of their four values.
+- **Other packs' effects:** with base 58 or later, an effect made to be shown by another pack opens its own page here (flamingo's pond, for instance), its knobs working as on T3, shift layer too. Other packs' effects (lint, chroma, syrup and the veff effects, for instance), and all of them on an older base, show insert's page of their four values.
 
 T1 to T4 (and tape + T1 to T4 for 5 to 8) move to the same slot of another track.
+
+## Print a track
+
+A print puts the track's chain into the track's own audio on the tape, so the track sounds the same with the chain switched off.
+
+1. Stop the tape. On the chain page of the track, press **shift + click grey**. The page asks PRINT TRACK n?
+2. Press **shift + click grey** again within 4 seconds. The print starts. The page shows how far it is (CHUNK a OF b).
+3. When it is done the page says PRINTED and the chain is off: its sound is now in the tape.
+
+- **Any other key** while it prints stops it. The tape goes back exactly as it was and the chain stays on.
+- **tape + undo** (the tape key held, then the key under undo) brings the old audio back, and turns the chain on again. **tape + redo** prints it again.
+- An effect that rings on (a delay, a reverb) is printed until it has died away. The clip on the tape screen grows to hold it.
+- Other packs' effects are printed too.
+- Tracks 5 to 8 need **8 tracks** version 21 or later.
+
+A print is refused, with the reason on the page, when the tape moves, the disk mode is open, the chain is off or empty, the track's pan is not in the middle, the track is muted or turned very low, the track holds nothing, or the tape has too little room left. Set the pan to the middle and the level up for the print, then set them back: the mixer applies them to the printed track as it did before.
+
+Undo of a print lasts until the unit restarts or you load another tape, as the unit's own undo does.
 
 ## The budget
 
 The processor is shared with the unit and every other pack. So insert keeps all its slots together, on all the tracks, under about a quarter of it. The chain page shows what they cost now, top centre: COST 67K / 145K, for example. It turns red as it nears the limit.
 
+Only slots that play count: a bypassed slot, a slot at amount 0 and every slot of a chain that is off cost nothing. The processor does not run them either.
+
 An effect that would go past the limit is greyed out in the list and cannot be picked. A tape whose chains cost more than the limit plays what fits, in order (track 1 A, 1 B, 2 A and so on). The rest show OVER BUDGET and pass the sound. Nothing is lost: free some room, and they play again.
+
+Taking a bypass off or switching a chain on uses the room that is left. If there is not enough, that slot shows OVER BUDGET and passes the sound; the slots already playing go on. Bypass or take off something else, and it plays.
 
 ## Kept with the tape
 
