@@ -2,7 +2,21 @@
 
 Read this first in a new session, then `README.md` (this folder) and the top `README.md`. Written 2026-12-04, brought up to date 2026-12-05: start with "Start here" just below; the history follows.
 
-## Start here (2026-12-06)
+## Start here (2026-12-10)
+
+**Version 16 is listed.** The catalog entry (open-field pull request 209, merged 2026-12-10) pins `2ee7fe1`: `insert.pack` 78,340 bytes, SHA-256 `1fd502d7...`. What 16 adds:
+
+- **Print (bounce in place):** shift + click grey twice on the chain page prints the track's chain into the track's own audio on the tape; tape + undo brings the old audio and the chain back. Code: `print_engine.h` (included into `insert.cpp`). Display thread only, tape stopped, a chunk a frame through the firmware's own chunk read and write after one undo snapshot; no cache slot is ever assigned. Pack effects run through the rack; tails are joined onto the clip as the firmware's own join does. Tracks 5 to 8 with 8 tracks 21 (`op1f_ext_params`, weak). Undo is followed by one printed chunk's block in the live map (the snapshot number stays at the top once the 8 undo steps are full). Only the track's own chain is printed: master effects, other tracks, the track's volume, mute and pan, and outside modulation (sidechain, tape automation) stay out.
+- **Budget:** only slots that play count (chain on, amounts above zero, not bypassed); slots already playing keep their room, a slot that starts gets what is left or shows OVER BUDGET. The recent peak cost decays on idle blocks too (it stuck after a heavy effect was taken off).
+- **Pages:** the chain page names the print under grey (SHIFT + CLICK: PRINT); the manual has a "Print a track" card; the README's control table has it.
+
+Tested on the unit (base 63, 8 tracks 21) with the build before the hint line (`8128fa60`): prints on tracks 1 to 8, unit and pack effects (two in a chain), tails, undo and redo with the history full, cancel, the refusals, the budget changes. Emulator: printed against live -130 dB (tracks 1 and 5). Not tested: two separate tail runs in one print, a pack effect switched off by the base mid-print, moving a joined clip.
+
+**Next ("v3"):** every pack effect's own drawn page in insert. The base hosts a page only for effects that declare wagons; the others (lint, chroma, skatter, syrup, the veff effects) answer `OP1F_NOT_HERE` and get insert's four-value page, as in 15. Needs the packs to declare wagons, or a base change.
+
+`main` is protected (no force push, no delete). Builds: `build.py --open-field <open-field at release 0.41> --make insert`; no `_op1f_` names in the pack.
+
+## Earlier: 2026-12-06
 
 **State.**
 - **Version 14 is on `main`** (merged from `packs8`; `insert.pack` at the repo top, 62,652 bytes, SHA-256 `d9b50228…`). Faust released base 58 (open-field release 0.39, `5369661a…`) with `op1f_rack_page_show`: packs' effects' own pages work on owners' units. The unit runs base 58 and insert 14 (2026-12-06).
