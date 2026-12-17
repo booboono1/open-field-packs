@@ -15,7 +15,7 @@ The owner's direction (2026-12-14): heavy chains are for offline printing; playb
 
 Other packs' pages: Faust (2026-12-15) will not lend places outside a layer (an old effect would reset when its page opens or closes, and its settings would go into an unrelated sound's preset). The fix is `"wagons": true` in those effects; the owner asked the makers on Discord; Faust asks them too. Insert already shows a wagon effect's own page, nothing to change on insert's side but testing each one.
 
-Tested on the unit (base 79): a wagon effect's own page (veffgraindelay 5) with kept shift settings, a 4-slot print with two pack effects, undo and redo. Not tested on the unit yet: places past 7 (needs release 0.53), a fifth host pack, SWITCHED OFF.
+Tested on the unit (base 79): a wagon effect's own page (veffgraindelay 5) with kept shift settings, a 4-slot print with two pack effects, undo and redo. Base 81 on the unit: 12 pack effects at rack places 0 to 11, all ready. Not tested on the unit yet: a fifth host pack, SWITCHED OFF.
 
 ## Earlier: 2026-12-10
 

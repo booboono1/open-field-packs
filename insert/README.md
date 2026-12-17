@@ -10,7 +10,7 @@ How to use it, for owners: [manual.md](manual.md). What changed: [changes.json](
   - base 58: other packs' effects that declare wagons show their own pages (`op1f_rack_page_show`), else insert's four-value page;
   - base 77: the budget is the unit's own free room (`op1f_sound_free`), else a fixed 145,000 cycles;
   - base 81: other packs' effects in all 32 slots (`op1f_rack_places`), else 8.
-- Tested on base 77 (release 0.51) on the unit, and on bases 77 and 81 (release 0.53) in the emulator.
+- Tested on bases 77, 79 and 81 (releases 0.51 to 0.53) on the unit, and on bases 77 and 81 in the emulator.
 - For spring and mother: fx train on the unit (see below).
 - Nothing else. 8 tracks, fx train and other packs may be installed beside it.
 
@@ -105,7 +105,9 @@ In open-field's emulator (`op1emu`), base 81 and 8 tracks 21: all 32 slots holdi
 
 On the unit with base 79 (release 0.52): veffgraindelay 5 (wagons) opened its own page from a slot, its shift settings kept per slot; juneaux (no wagons) showed insert's four-value page; a 4-slot print with two pack effects (255 chunks, none held at full scale, the tail joined), undo and redo.
 
-Not tested: places past 7 on the unit (it has base 79); a fifth host pack asking past 7 (`OP1F_TOO_LARGE`); the base switching an effect off (SWITCHED OFF). The kept-text log's limit and the reserve's floor were checked in the emulator only.
+On base 81 (release 0.53): 12 pack effects at rack places 0 to 11, every one ready; the kept-text log every 2 s.
+
+Not tested: a fifth host pack asking past 7 (`OP1F_TOO_LARGE`); the base switching an effect off (SWITCHED OFF). The kept-text log's limit and the reserve's floor were checked in the emulator only.
 
 Earlier versions (16 and before): prints on all eight tracks, the unit's ten effects and their pages, several packs' effects with their values, kept settings across tape switches, timed soaks with the emulator's hazard checks (none in insert).
 
