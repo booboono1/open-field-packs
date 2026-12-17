@@ -15,12 +15,15 @@
   "needs": [],
   "folders": [],
   "picture": {
-    "path": "insert/picture.png"
+    "path": "insert/picture.png",
+    "sha256": "1affc5d8877196ea631e0b73af4bc7fa69c923145d699d53f42ee689fcf28a75",
+    "bytes": 8181
   },
   "changes": {
     "path": "insert/changes.json"
   },
   "manual": {
     "path": "insert/manual.md"
-  }
+  },
+  "commit": "58c8780b5c2a6dee9bdfed0ca4bd1cca037aed75"
 }
