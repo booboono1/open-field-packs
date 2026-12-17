@@ -2,9 +2,14 @@
 
 Read this first in a new session, then `README.md` (this folder) and the top `README.md`. Written 2026-12-04, brought up to date 2026-12-05: start with "Start here" just below; the history follows.
 
-## Start here (2026-12-16)
+## Start here (2026-12-17)
 
-**Version 17 is ready for its pull request** (on local `main`, not pushed; `insert.pack` 113,592 bytes, SHA-256 `f5512f53...`, built against open-field release 0.53, base 81). The release files are `release/insert.json` (set `commit` once the commit is on `main`) and `release/pull-request.md`. What 17 adds:
+**The catalog entry follows `main` (2026-12-17).** After Faust's reminder to pack makers (track a branch, not a commit), open-field pull request 348 (version 17, fork branch `catalog-insert-17`, `1421eb2`, rebased on open-field main) changed `insert.json` to `"follow": "main"`: no commit, SHA-256, size, places or level; the picture by path. `catalog_check.py` passed locally (`--files`: "follows main, its file held"; `--fetch`: picture, changes and manual held). Once 348 is merged:
+- **Publishing a version:** push `insert.pack` with a higher version, and its notes in `insert/changes.json` (at most 8 lines a version, 160 characters a line), to this repo's `main`; it reaches owners within about 5 minutes, without review. Then `catalog_check.py --fetch` in open-field. No pull request.
+- **So `main` gets only builds tested on the unit;** work stays on branches until then. A pull request is still needed to change `needs`, `folders`, `firmware`, `repository`, `path` or `follow`.
+- The old pin-then-push order (push this repo first, wait out the cache, then the catalog branch) is no longer needed for updates.
+
+**Version 17 is on `main`** (`be11aa8`; `insert.pack` 113,592 bytes, SHA-256 `f5512f53...`, built against open-field release 0.53, base 81), in pull request 348. The release files are `release/insert.json` (the following entry) and `release/pull-request.md`. What 17 adds:
 
 - **Four slots, one knob a slot:** the gestures are one table, `CONTROLS` in `insert.cpp`; the page's hints are made from it. Print moved to shift + hold grey (twice). Tapes of versions 1 to 3 load into A and B; version 4 keeps only the places that hold an effect.
 - **The page:** a signal line (the owner's pick of five layouts), insert's own picture (`gen_picture.py` writes `insert.svg.make`) with text placeholders in the unit's letters and the line's shapes, moved only when they change. Designed for 8 tracks first. A frame timer line (log 43) splits the frame's cost.

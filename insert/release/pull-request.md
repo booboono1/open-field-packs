@@ -1,12 +1,14 @@
 # insert: four effect slots on each tape track
 
-The pull request to open-field that updates `catalog/packs/insert.json` (a copy is beside this file). Before opening it, set `commit` in `insert.json` to the commit that holds the pack to list, and its `sha256` and `bytes` (and the picture's) if they changed; then run `python3.12 -I tools/catalog_check.py --files <folder with insert.pack>` in open-field.
+The pull request to open-field that changes `catalog/packs/insert.json` (a copy is beside this file). Since version 17 the entry follows this repository's `main` (`"follow": "main"`: no commit, SHA-256, size, places or level; the picture by path), so a new version needs no pull request: push `insert.pack` with a higher version and its notes in `insert/changes.json` to `main`, then run `python3.12 -I tools/catalog_check.py --fetch` in open-field. A pull request is still needed to change `needs`, `folders`, `firmware`, `repository`, `path` or `follow`; run `catalog_check.py --files <folder with insert.pack>` before opening one.
 
 ---
 
 insert puts a chain of four effects on each tape track (1 to 4, and 5 to 8 with 8 tracks 18 or later): the unit's own effects (built and run as fx train builds its wagons, MIT, credited), other packs' effects through the rack, and a low-pass and a level of its own. The chain page opens with a help tap in tape mode, and each slot's effect page opens from it. Source: https://github.com/booboono1/open-field-packs/tree/main/insert (manual, README, notes).
 
 This brings the entry from version 16 to 17.
+
+**The entry now follows `main`** of booboono1/open-field-packs instead of a pinned commit (no commit, SHA-256, size, places or level; the picture by path), so insert's next versions reach the page without a pull request here. `main` holds only builds tested on the unit; work happens on other branches. Version 17 is on `main` now (`be11aa8`), so nothing changes for owners today.
 
 **Four slots, one knob a slot.** Each knob works its own slot: turn for the amount, press and turn to pick, click for its page, shift + click to bypass, hold for solo, shift + press and turn to move it in the chain. Shift + turn red is the chain's amount; shift + hold ochre sets every amount to full, grey prints (twice), red switches the chain. The controls are one table in the source (`CONTROLS`), and the page's hints are made from it. Tapes from insert 16 and older load into slots A and B.
 
