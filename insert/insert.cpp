@@ -213,7 +213,7 @@ static int placed_key[PLACES];                          // (type << 5 | rack pla
 // to 7 every pack's, 8 on for the first four packs that ask past 7, until the unit starts again. A fifth pack's ask past
 // 7 answers OP1F_TOO_LARGE: insert then keeps to 8 (rack_cap) and the slots past it show NO PLACE. Weak: an older base
 // has no such name, and 8 it is. Insert never needs more than its 32 slots.
-extern "C" const unsigned op1f_rack_places __attribute__((weak));
+extern "C" const unsigned __attribute__((weak)) op1f_rack_places asm("op1f_rack_places");   // named so on any header (0.52's has none)
 static int rack_cap = -1;                               // the places insert uses: -1 not yet asked
 static int rack_places() {
     if (rack_cap < 0) {
@@ -395,8 +395,8 @@ static int offered(int type) { if (is_pack(type)) return pack_usable(rack_entry(
 // Before the first reading, and on an older base (the weak mark 0), the limit is BUDGET; it is never more than
 // LIMIT_MOST.
 enum { BUDGET = 145000, SLOT_COST = 5000, LIMIT_MOST = 400000, SETTLE_MS = 8500 };
-extern "C" const unsigned op1f_sound_free_1 __attribute__((weak));
-extern "C" unsigned op1f_sound_free() __attribute__((weak));
+extern "C" const unsigned __attribute__((weak)) op1f_sound_free_1 asm("op1f_sound_free_1");
+extern "C" unsigned op1f_sound_free() asm("op1f_sound_free") __attribute__((weak));
 static int limit = BUDGET;                              // the frame function: a new pick may bring insert's slots to this
 static int limit_shed = 1 << 30;                        // and the slots that play are let go (OVER BUDGET) past this
 static int limit_sum = -1, limit_free = -1;             // insert's cost and the unit's free room at the last reading
