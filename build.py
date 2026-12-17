@@ -49,6 +49,9 @@ def main():
             if recipe.get("card"):
                 card = [s for s in recipe["sources"] if s.endswith("_card.s")][0]
                 made.append((card, ["tools/pack_build.py", "card", "--recipe", pack + "/recipe.json"]))
+            pictures = [s for s in recipe["sources"] if s.endswith("_pictures.s")]
+            if recipe.get("pictures") and pictures:
+                made.append((pictures[0], ["tools/pack_build.py", "pictures", "--recipe", pack + "/recipe.json"]))
             for path, words in made:
                 full = os.path.join(work, path)
                 kept = open(full, "rb").read() if os.path.exists(full) else None

@@ -2,7 +2,22 @@
 
 Read this first in a new session, then `README.md` (this folder) and the top `README.md`. Written 2026-12-04, brought up to date 2026-12-05: start with "Start here" just below; the history follows.
 
-## Start here (2026-12-10)
+## Start here (2026-12-16)
+
+**Version 17 is ready for its pull request** (branch `slots4`, not yet merged into `main`; `insert.pack` 113,376 bytes, SHA-256 `871cf6b7...`, built against open-field release 0.53, base 81). The release files are `release/insert.json` (set `commit` once the commit is on `main`) and `release/pull-request.md`. What 17 adds:
+
+- **Four slots, one knob a slot:** the gestures are one table, `CONTROLS` in `insert.cpp`; the page's hints are made from it. Print moved to shift + hold grey (twice). Tapes of versions 1 to 3 load into A and B; version 4 keeps only the places that hold an effect.
+- **The page:** a signal line (the owner's pick of five layouts), insert's own picture (`gen_picture.py` writes `insert.svg.make`) with text placeholders in the unit's letters and the line's shapes, moved only when they change. Designed for 8 tracks first. A frame timer line (log 43) splits the frame's cost.
+- **Budget from the unit's room (base 77, `op1f_sound_free`):** see `README.md` "The budget". Readings only during steady play; stopped room read before any play less a learned reserve (starts at 80K, the owner's choice); nothing let go while stopped; none during a print.
+- **32 places (base 81, `op1f_rack_places`)**, `OP1F_TOO_LARGE` keeps it to 8, SWITCHED OFF for an effect the base switched off.
+
+The owner's direction (2026-12-14): heavy chains are for offline printing; playback is for monitoring. Screen lag on heavy chains is accepted for now.
+
+Other packs' pages: Faust (2026-12-15) will not lend places outside a layer (an old effect would reset when its page opens or closes, and its settings would go into an unrelated sound's preset). The fix is `"wagons": true` in those effects; the owner asked the makers on Discord; Faust asks them too. Insert already shows a wagon effect's own page, nothing to change on insert's side but testing each one.
+
+Not tested on the unit yet: places past 7 (needs release 0.53), a 4-slot print and its undo, a fifth host pack, SWITCHED OFF.
+
+## Earlier: 2026-12-10
 
 **Version 16 is listed.** The catalog entry (open-field pull request 209, merged 2026-12-10) pins `2ee7fe1`: `insert.pack` 78,340 bytes, SHA-256 `1fd502d7...`. What 16 adds:
 

@@ -70,6 +70,7 @@ static struct {
     int silent_blocks; i32 chunk_peak;
     u32 chunks_done, blocks_done, frames_done, saturated, frames_run, cycles_sum, worst_frame, cap_down, cap_up, worst_gap_ms, written_chunks;
     int armed_track, pack_fail, fresh[SLOTS]; u32 pack_blocks;
+    int knob, swallow;                                          // the knob whose shift + hold armed and starts it; its let-go's events still to come (1 press up, 2 click)
     u8 printed[TRACKS], undone[TRACKS]; i32 done_snapshot[TRACKS];
     int probe_chunk[TRACKS]; u32 probe_old[TRACKS], probe_new[TRACKS];   // a print's mark: one mapped chunk it wrote, its block before and after
 } pr;
@@ -274,7 +275,7 @@ static int pr_check(int t, int fill) {
         int type = slot_type(want[p].type);
         ran[s] = 0;
         amount[s] = held_to(want[p].amount, AMOUNT_MOST) << 4;
-        if (type == 0 || want[p].bypass || amount[s] == 0 || over[p]) continue;
+        if (type == 0 || !heard(p) || amount[s] == 0 || over[p]) continue;      // bypassed, or another slot alone: not printed
         if (is_pack(type)) { if (!pack_ready[p] || pack_slot[p] <= 0) return PRM_UNAVAILABLE; }       // a pack's effect runs through the base's rack, at the place the frame function made ready
         else        if (EFFECTS[type].stock >= 0 && stock_of(type) < 0) return PRM_UNAVAILABLE;
         ran[s] = 1;
@@ -349,8 +350,11 @@ static void pr_start(int t, u32 ms) {
 #endif
     pr_reset_instances(t);
     pr.msg = PRM_NONE;
-    op1f_log(3, LOG_FILE, 61, "print: track %d starts: %d mapped chunk(s) up to %d, gain %d, inverse %d, chain amount %d, slots A %d/%d B %d/%d (type/amount), %d chunks free",
-             t + 1, pr.mapped_total, pr.last_mapped, pr.gain, pr.inverse, pr.chain_amount, pr.ran[0] ? slot[t * 2].type : 0, pr.amount[0], pr.ran[1] ? slot[t * 2 + 1].type : 0, pr.amount[1], (int)PRINT_COUNT_FREE());
+    op1f_log(3, LOG_FILE, 61, "print: track %d starts: %d mapped chunk(s) up to %d, gain %d, inverse %d, chain amount %d, slots A %d/%d B %d/%d C %d/%d D %d/%d (type/amount), %d chunks free",
+             t + 1, pr.mapped_total, pr.last_mapped, pr.gain, pr.inverse, pr.chain_amount,
+             pr.ran[0] ? slot[t * SLOTS].type : 0, pr.amount[0], pr.ran[1] ? slot[t * SLOTS + 1].type : 0, pr.amount[1],
+             pr.ran[2] ? slot[t * SLOTS + 2].type : 0, pr.amount[2], pr.ran[3] ? slot[t * SLOTS + 3].type : 0, pr.amount[3], (int)PRINT_COUNT_FREE());
+static_assert(SLOTS == 4, "the print's start line names four slots");
 }
 
 // The gesture and every key while a print is up. Answers 1 when the event is taken. A click of a knob arrives as four events
@@ -359,33 +363,48 @@ static int pr_input(const KnobEvent* e, int track, u32 ms) {
 #ifdef PRINT_TEST_LOG
     op1f_log(3, LOG_FILE, 69, "print: input what %u key %u shift %u turn %d, track %d, view %d, list %d", e->what, e->key, e->shift, e->turn, track, view, list_knob);
 #endif
+    (void)track;
     int is_up = e->what == (u32)OP1F_UP;
-    int grey_part = e->key == (u32)(CLICK0 + GREY_K) || e->key == (u32)(PRESS0 + GREY_K);
-    int click_grey = (e->what == (u32)OP1F_DOWN || e->what == (u32)OP1F_DOWN_SHIFT) && e->key == (u32)(CLICK0 + GREY_K);
-    int shifted = e->what == (u32)OP1F_DOWN_SHIFT || e->shift;
+    int mine = e->key == (u32)(CLICK0 + pr.knob) || e->key == (u32)(PRESS0 + pr.knob);
+    if (pr.swallow) {                                            // the starting hold's let-go: its press up, then the base's click
+        if (mine && e->key == (u32)(PRESS0 + pr.knob) && is_up) { pr.swallow = 2; return 1; }
+        if (mine && pr.swallow == 2 && e->key == (u32)(CLICK0 + pr.knob)) { if (is_up) pr.swallow = 0; return 1; }
+        if (mine && pr.swallow == 1) return 1;
+        pr.swallow = 0;
+    }
     if (pr_active()) {
-        if (is_up || ms - pr.start_ms < 700u) return 1;          // the confirming click's own events, and releases
+        if (is_up || ms - pr.start_ms < 700u) return 1;          // releases, and a guard after the start
         pr_abort(PRM_CANCELLED, ms);
         return 1;
     }
     if (pr.state == PR_ARMED) {
-        if (click_grey && shifted && track == pr.armed_track && ms - pr.armed_ms > 300u && ms - pr.armed_ms < (u32)PR_ARM_MS) { pr.state = PR_IDLE; pr_start(track, ms); return 1; }
-        if (grey_part || is_up) return 1;                        // the arming click's own events, and releases: nothing
+        if (mine || is_up) return 0;                             // the arming knob's events go on: its second hold starts the print
         pr.state = PR_IDLE;                                      // any other key: cancelled, and the key is taken
         return 1;
     }
-    if (click_grey && shifted && view == VIEW_CHAIN && list_knob < 0) {
-        int why = pr_check(track, 0);
-#ifdef PRINT_TEST_LOG
-        op1f_log(3, LOG_FILE, 70, "print: arm asked, track %d: check says %d (%s)", track + 1, why, PR_TEXT[why]);
-#endif
-        if (why) { pr_say(why, ms); return 1; }
-        pr.state = PR_ARMED; pr.armed_ms = ms; pr.armed_track = track; pr.msg = PRM_NONE;
-        return 1;
-    }
-    if (grey_part && shifted && !is_up && view == VIEW_CHAIN) return 1;   // the press events of a shift + grey click that may arm: nothing
     return 0;
 }
+
+// The print's gesture (insert.cpp's CONTROLS: shift + hold grey): the first arms (PR_ARM_MS), the same again on the same
+// track and knob starts the print.
+static void pr_gesture(int track, int knob, u32 ms) {
+    if (pr_active()) return;
+    if (pr.state == PR_ARMED && track == pr.armed_track && knob == pr.knob && ms - pr.armed_ms < (u32)PR_ARM_MS) {
+        pr.state = PR_IDLE;
+        pr_start(track, ms);
+        if (pr_active()) pr.swallow = 1;
+        return;
+    }
+    int why = pr_check(track, 0);
+#ifdef PRINT_TEST_LOG
+    op1f_log(3, LOG_FILE, 70, "print: arm asked, track %d: check says %d (%s)", track + 1, why, PR_TEXT[why]);
+#endif
+    pr.state = PR_IDLE;
+    if (why) { pr_say(why, ms); return; }
+    pr.state = PR_ARMED; pr.armed_ms = ms; pr.armed_track = track; pr.knob = knob; pr.msg = PRM_NONE;
+}
+static void pr_disarm() { if (pr.state == PR_ARMED) pr.state = PR_IDLE; }
+static int pr_panel_up() { return pr.state == PR_ARMED || pr_active(); }
 
 static void print_frame(const Op1fFrame* now) {
     u32 ms = now->ms;
@@ -549,8 +568,8 @@ static void print_frame(const Op1fFrame* now) {
 static int print_paint(void* canvas, int track) {
     char line[48], *q;
     if (pr.state == PR_ARMED || pr_active()) {
-        op1f_paint_box(canvas, 20, 52, 440, 116, FAINT);
-        op1f_paint_box(canvas, 20, 52, 440, 2, RED);
+        panel_show(canvas, FAINT);
+        op1f_paint_box(canvas, 0, 48, 480, 2, RED);
         q = line; for (const char* h = pr.state == PR_ARMED ? "PRINT TRACK " : "PRINTING TRACK "; *h; ) *q++ = *h++;
         q = put_number(q, (u32)((pr.state == PR_ARMED ? pr.armed_track : pr.track) + 1));
         if (pr.state == PR_ARMED) *q++ = '?';
@@ -558,7 +577,8 @@ static int print_paint(void* canvas, int track) {
         words(canvas, 240, 66, line, LIGHT, 2);
         if (pr.state == PR_ARMED) {
             words(canvas, 240, 100, "THE CHAIN BECOMES PART OF THE TAPE AUDIO", GREY, 1);
-            words(canvas, 240, 118, "SHIFT + CLICK GREY AGAIN TO PRINT", RED, 1);
+            { static const char* const AGAIN[KNOBS] = { "SHIFT + HOLD BLUE AGAIN TO PRINT", "SHIFT + HOLD OCHRE AGAIN TO PRINT", "SHIFT + HOLD GREY AGAIN TO PRINT", "SHIFT + HOLD RED AGAIN TO PRINT" };
+              words(canvas, 240, 118, AGAIN[pr.knob & 3], RED, 1); }
             words(canvas, 240, 140, "ANY OTHER KEY: CANCEL", DARK, 1);
         } else {
             int total = pr.mapped_total + pr.tail_chunks, done = pr.mapped_done + pr.tail_chunks;
@@ -570,7 +590,7 @@ static int print_paint(void* canvas, int track) {
             if (pr.in_tail || pr.tail_chunks) { for (const char* h = "  + TAIL "; *h; ) *q++ = *h++; q = put_number(q, (u32)pr.tail_chunks); }
             *q = 0;
             words(canvas, 240, 122, line, LIGHT, 1);
-            words(canvas, 240, 144, pr.state == PR_ABORTING ? "STOPPING: PUTTING THE TAPE BACK" : "ANY KEY: CANCEL (THE TAPE GOES BACK AS IT WAS)", pr.state == PR_ABORTING ? RED : DARK, 1);
+            words(canvas, 240, 144, pr.state == PR_ABORTING ? "STOPPING: PUTTING THE TAPE BACK" : "ANY KEY: CANCEL, THE TAPE GOES BACK", pr.state == PR_ABORTING ? RED : DARK, 1);
         }
         return 1;
     }
