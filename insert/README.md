@@ -66,7 +66,7 @@ An effect that declares wagons shows its own page from its slot: while that page
 Only slots that play count (chain on, amounts above zero, not bypassed, heard). From base 77 the limit is the unit's own room, `op1f_sound_free()` (per mille of a block under the base's guard line, measured every four seconds; the settings' PERFS page shows it as FREE):
 
 - **Playing:** a reading is taken only when the base has measured anew, while insert's slots work and after both their cost and that have been steady for 8.5 s (two measures). The limit is what insert ran at its most since the last reading (never more than declared) plus the free room. Slots past it, in place order, show OVER BUDGET and pass the sound.
-- **Stopped:** the stopped free room, read before anything of insert has played since the start (after play the base's figure stays low for a while), less a reserve for what play adds. The reserve starts at 80,000 cycles and is learned at each playing reading: the stopped room less what insert ran and the free room then. Nothing is let go while stopped, so a tape's chains play as kept; picks keep to the limit.
+- **Stopped:** the stopped free room, read before anything of insert has played since the start (after play the base's figure stays low for a while), less a reserve for what play adds. The reserve starts at 80,000 cycles and is learned at each playing reading: the stopped room less what insert ran and the free room then, never less than 20,000. Nothing is let go while stopped, so a tape's chains play as kept; picks keep to the limit.
 - **No reading yet** (the first seconds after the start): picks keep to 145,000, the page shows `/ ?`.
 - **During a print** and for 9 s after it, no reading is taken: the print's own work is load the base measures.
 - On a base before 77: a fixed 145,000 cycles, as before.
@@ -103,7 +103,9 @@ Version 17, on the author's OP-1 Field (firmware 1.7.3, base 77, 8 tracks 21, fx
 
 In open-field's emulator (`op1emu`), base 81 and 8 tracks 21: all 32 slots holding other packs' effects (rack places 0 to 31, all ready), kept and read back; chains on while playing, past the room, letting the slots past it go; a print through four slots with a pack effect at rack place 8, a delay's tail joined, undo and redo; picks with the tape stopped after a start.
 
-Not tested: another pack's own page opened from version 17's slots on the unit; places past 7 on the unit (it has base 77); a fifth host pack asking past 7 (`OP1F_TOO_LARGE`); the base switching an effect off (SWITCHED OFF); a 4-slot print and its undo on the unit.
+On the unit with base 79 (release 0.52): veffgraindelay 5 (wagons) opened its own page from a slot, its shift settings kept per slot; juneaux (no wagons) showed insert's four-value page; a 4-slot print with two pack effects (255 chunks, none held at full scale, the tail joined), undo and redo.
+
+Not tested: places past 7 on the unit (it has base 79); a fifth host pack asking past 7 (`OP1F_TOO_LARGE`); the base switching an effect off (SWITCHED OFF). The kept-text log's limit and the reserve's floor were checked in the emulator only.
 
 Earlier versions (16 and before): prints on all eight tracks, the unit's ten effects and their pages, several packs' effects with their values, kept settings across tape switches, timed soaks with the emulator's hazard checks (none in insert).
 

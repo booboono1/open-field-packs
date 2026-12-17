@@ -207,6 +207,9 @@ extern "C" int op1f_rack_kept(const Op1fCard* card, unsigned which, char* out, u
 extern "C" const unsigned op1f_hosted_1 __attribute__((weak));
 static const char KEPT_TEXTS[] = "insert_kept";
 static char kept_text[PLACES][OP1F_HOSTED_KEPT_MOST + 1];
+enum { KEPT_SAY_MS = 2000 };
+static unsigned char kept_said_wait[PLACES];         // the frame function: a kept text changed since its last line
+static u32 kept_said_ms[PLACES];
 static int placed_key[PLACES];                          // (type << 5 | rack place) + 1 handed with op1f_rack_place last, 0 none
 
 // Base 81: a host may run effects at op1f_rack_places places of its own (32) instead of OP1F_RACK_PLACES (8): places 0
@@ -464,7 +467,7 @@ static volatile u32 work_blocks;                       // the audio thread: bloc
 // RESERVE_FIRST until one is made: on the unit, the stopped room was 314K-387K and the limits made playing 233K-304K,
 // and the reserve learned there 51K-78K (2026-12-14; the owner chose 80K to start). Until the base has measured stopped, picks keep to BUDGET (at a boot, a few seconds). Owner's report
 // (2026-12-14): with the stopped tape held to BUDGET, no pick was possible at a boot whose chains declared more.
-enum { RESERVE_FIRST = 80000, RESERVE_MOST = 300000 };
+enum { RESERVE_FIRST = 80000, RESERVE_LEAST = 20000, RESERVE_MOST = 300000 };
 static int stop_free = -1, reserve = RESERVE_FIRST, reserve_learned, limit_known;
 static void limit_frame(u32 ms) {
     int sum = cost_seen;
@@ -498,7 +501,7 @@ static void limit_frame(u32 ms) {
         ran_peak = rm;                                  // the next period starts from what runs now
         if (stop_free >= 0) {                           // what play added, as this unit has it
             int r = stop_free - (limit_sum + limit_free);
-            if (r < 0) r = 0;
+            if (r < RESERVE_LEAST) r = RESERVE_LEAST;   // never nothing: a stopped figure read in a busy moment learned 0 (the unit, 2026-12-16)
             if (r > RESERVE_MOST) r = RESERVE_MOST;
             if (!reserve_learned || r - reserve > 10000 || reserve - r > 10000)
                 op1f_log(3, LOG_FILE, 44, "insert budget: play takes %d cycles a block of the stopped room (%d stopped, insert %d and %d free playing)", r, stop_free, limit_sum, limit_free);
@@ -2528,8 +2531,15 @@ extern "C" void insert_frame(const Op1fFrame* now) {
                     if (!same) {
                         for (unsigned i = 0; i < sizeof got; ++i) kept_text[p][i] = got[i];
                         changed(now->ms);
-                        op1f_log(3, LOG_FILE, 36, "insert packs: track %d slot %c %s kept text now '%s'", track_of(p) + 1, letter(p), en->effect->head.name, got);
+                        kept_said_wait[p] = 1;
                     }
+                }
+                // A line at most every KEPT_SAY_MS a place, with the text as it is then: turning a shift knob on an
+                // effect's page changes it every step (the unit, 2026-12-16: 202 lines in a few seconds).
+                if (kept_said_wait[p] && (u32)(now->ms - kept_said_ms[p]) >= (u32)KEPT_SAY_MS) {
+                    kept_said_wait[p] = 0;
+                    kept_said_ms[p] = now->ms;
+                    op1f_log(3, LOG_FILE, 36, "insert packs: track %d slot %c %s kept text now '%s'", track_of(p) + 1, letter(p), en->effect->head.name, kept_text[p]);
                 }
             }
             if (answer != last_answer[p]) {

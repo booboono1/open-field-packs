@@ -4,7 +4,7 @@ Read this first in a new session, then `README.md` (this folder) and the top `RE
 
 ## Start here (2026-12-16)
 
-**Version 17 is ready for its pull request** (branch `slots4`, not yet merged into `main`; `insert.pack` 113,376 bytes, SHA-256 `871cf6b7...`, built against open-field release 0.53, base 81). The release files are `release/insert.json` (set `commit` once the commit is on `main`) and `release/pull-request.md`. What 17 adds:
+**Version 17 is ready for its pull request** (on local `main`, not pushed; `insert.pack` 113,592 bytes, SHA-256 `f5512f53...`, built against open-field release 0.53, base 81). The release files are `release/insert.json` (set `commit` once the commit is on `main`) and `release/pull-request.md`. What 17 adds:
 
 - **Four slots, one knob a slot:** the gestures are one table, `CONTROLS` in `insert.cpp`; the page's hints are made from it. Print moved to shift + hold grey (twice). Tapes of versions 1 to 3 load into A and B; version 4 keeps only the places that hold an effect.
 - **The page:** a signal line (the owner's pick of five layouts), insert's own picture (`gen_picture.py` writes `insert.svg.make`) with text placeholders in the unit's letters and the line's shapes, moved only when they change. Designed for 8 tracks first. A frame timer line (log 43) splits the frame's cost.
@@ -15,7 +15,7 @@ The owner's direction (2026-12-14): heavy chains are for offline printing; playb
 
 Other packs' pages: Faust (2026-12-15) will not lend places outside a layer (an old effect would reset when its page opens or closes, and its settings would go into an unrelated sound's preset). The fix is `"wagons": true` in those effects; the owner asked the makers on Discord; Faust asks them too. Insert already shows a wagon effect's own page, nothing to change on insert's side but testing each one.
 
-Not tested on the unit yet: places past 7 (needs release 0.53), a 4-slot print and its undo, a fifth host pack, SWITCHED OFF.
+Tested on the unit (base 79): a wagon effect's own page (veffgraindelay 5) with kept shift settings, a 4-slot print with two pack effects, undo and redo. Not tested on the unit yet: places past 7 (needs release 0.53), a fifth host pack, SWITCHED OFF.
 
 ## Earlier: 2026-12-10
 
