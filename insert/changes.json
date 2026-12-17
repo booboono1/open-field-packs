@@ -4,19 +4,14 @@
       "version": 17,
       "date": "2026-12-16",
       "items": [
-        "Four slots on each track (A to D), one knob a slot: turn for its amount, press and turn to pick, click for its page, hold for solo.",
-        "Shift + click bypasses a slot; shift + press and turn moves it left or right in the chain.",
-        "Shift + turn red: the chain's amount. Shift + hold ochre: every amount to full. Shift + hold red: the chain off or on.",
-        "Print is now shift + hold grey, twice. It is the way to use a chain too heavy to play live.",
-        "The chain page draws the chain as a line from IN to OUT, a node per slot under its knob; the disc in a node grows with its amount.",
-        "The page's words are in the unit's own letters, spaced out; hold shift to see the shift controls at its foot.",
-        "With base 77 or later the budget is the room the unit really has (the PERFS page's FREE), not a fixed 145K.",
-        "Insert learns what playing adds on your unit; with the tape stopped, picks keep that back, and a tape's chains play as kept.",
-        "With base 81 or later, other packs' effects can fill all 32 slots (8 before).",
-        "A slot whose effect the base switches off for its cost shows SWITCHED OFF and passes the sound.",
+        "Four slots on each track (A to D), one knob a slot: turn for its amount, press and turn to pick, click for its page, hold for solo, shift + click to bypass.",
+        "Shift + press and turn moves a slot; shift + turn red is the chain's amount; shift + hold ochre sets every amount to full, red switches the chain.",
+        "Print is now shift + hold grey, twice: the way to use a chain too heavy to play live.",
+        "The chain page draws the chain as a line from IN to OUT, a node a slot under its knob, in the unit's own letters; hold shift to see the shift controls.",
+        "With base 77 or later the budget is the room the unit really has (the PERFS page's FREE), learned as you play; a tape's chains play as kept.",
+        "With base 81 or later, other packs' effects can fill all 32 slots (8 before); one the base switches off for its cost shows SWITCHED OFF.",
         "Tapes from insert 16 and older load into slots A and B.",
-        "Designed for 8 tracks first: the list's notes stay on screen with eight track numbers.",
-        "Lighter on the screen: the page costs about a third of what it did, and the list as much as the chain page."
+        "Lighter on the screen, and designed for 8 tracks first."
       ]
     },
     {
